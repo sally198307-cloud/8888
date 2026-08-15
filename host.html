@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎙️ 主持人主控台 | 30大歌手 AI 機器人猜歌大賽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div class="brand-text">
+          <h1>主持人主控台 (Host Master)</h1>
+          <span class="sub-title">100% 主持人全權主控與小組搶答</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="host-btn-podium" class="btn gold-btn">
+          <i class="fa-solid fa-trophy"></i> 🏆 結算總分數 (頒獎台)
+        </button>
+        <button id="theme-toggle-btn" class="outline-btn btn small-btn">
+          <i class="fa-solid fa-sun"></i> 切換主題
+        </button>
+        <a href="index.html" target="_blank" class="btn primary-btn small-btn">
+          <i class="fa-solid fa-desktop"></i> 打開大眾猜題大螢幕
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Host Grid -->
+    <main class="host-layout">
+
+      <!-- Left Sidebar: Controls & Team Manager -->
+      <aside class="host-sidebar">
+
+        <!-- Active Question & Controls Card -->
+        <div class="glass-panel">
+          <div style="font-size:13px; font-weight:800; color:var(--text-muted); margin-bottom:8px;">
+            <i class="fa-solid fa-eye"></i> 當前歌手與段落預覽 (主持人可見)
+          </div>
+
+          <h2 id="host-singer-name" style="font-size:26px; font-weight:900; color:var(--accent-gold);">
+            周杰倫
+          </h2>
+          <p id="host-stage-title" style="font-size:14px; font-weight:800; color:var(--accent-rose); margin-bottom:14px;">
+            階段 1: 《晴天》主歌 (較不紅段落)
+          </p>
+
+          <!-- Current Calculated Award Score Badge -->
+          <div style="background:rgba(251,191,36,0.12); border:1px solid var(--accent-gold); padding:8px 14px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:800; color:var(--accent-gold);">當前答對獎勵分數：</span>
+            <span id="host-reward-points" style="font-size:18px; font-weight:900; color:var(--accent-gold);">+100 分</span>
+          </div>
+
+          <!-- Stage 1 vs Stage 2 Toggle -->
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button id="host-btn-stage1" class="btn primary-btn width-100 small-btn">
+              🎵 階段 1：主歌段落
+            </button>
+            <button id="host-btn-stage2" class="btn outline-btn width-100 small-btn">
+              🔥 階段 2：熱門副歌 (-20分)
+            </button>
+          </div>
+
+          <!-- Robot TTS Trigger -->
+          <button id="host-btn-robot-tts" class="btn gold-btn width-100" style="margin-bottom:12px;">
+            <i class="fa-solid fa-robot"></i> 🤖 播放 AI 機器人唸歌 (大螢幕同步)
+          </button>
+
+          <!-- Progressive Clues Unlock -->
+          <div style="background:var(--bg-primary); padding:10px 14px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border-color);">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:6px;">
+              <span>逐一公開線索 (公開自動扣10分):</span>
+              <span id="clues-unlocked-status" style="color:var(--accent-gold);">0 / 3 個已公開</span>
+            </div>
+            <button id="host-btn-unlock-clue" class="btn outline-btn width-100 small-btn">
+              <i class="fa-solid fa-lightbulb"></i> 💡 公開下一個線索 (-10分)
+            </button>
+          </div>
+
+          <!-- Reveal Answer -->
+          <button id="host-btn-reveal" class="btn primary-btn width-100">
+            <i class="fa-solid fa-ghost"></i> 🔓 公開歌詞字幕與歌手
+          </button>
+        </div>
+
+        <!-- Team Manager Panel (Host Only) -->
+        <div class="team-manager-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:14px; font-weight:800; color:var(--accent-gold);">
+              <i class="fa-solid fa-users-gear"></i> 小組隊伍管理員
+            </span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-add-team" class="btn outline-btn small-btn" style="padding:4px 10px; font-size:11px;">+ 新增小組</button>
+              <button id="btn-remove-team" class="btn outline-btn small-btn" style="padding:4px 10px; font-size:11px;">- 刪除小組</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Team Name Inputs -->
+          <div id="team-inputs-container" class="team-list-edit">
+            <!-- Dynamic Team Inputs -->
+          </div>
+
+          <!-- Award Point Buttons for Teams -->
+          <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:12px;">
+            點擊對應隊伍按鈕直接加分並揭曉答案：
+          </div>
+          <div id="team-award-buttons" class="team-score-actions">
+            <!-- Dynamic Award Buttons -->
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Right Main: 30-Singer Deck Grid -->
+      <section class="glass-panel">
+        <div style="margin-bottom:16px; font-size:16px; font-weight:800; color:var(--text-sub);">
+          <i class="fa-solid fa-music text-gold"></i> 30 大超級歌手題庫卡牌 (點擊卡牌即刻切換當前題目)
+        </div>
+
+        <div id="host-deck-grid" class="singers-deck-grid">
+          <!-- 30 Singer Cards Inserted Here -->
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/presetData.js"></script>
+  <script src="js/robotSpeech.js"></script>
+  <script src="js/syncEngine.js"></script>
+  <script>
+    // Host Control Master Logic
+    document.addEventListener('DOMContentLoaded', () => {
+      let activeIndex = 0;
+      let currentStage = 1; // 1 or 2
+      let cluesUnlockedCount = 0; // 0 to 3
+      let currentTheme = localStorage.getItem('singers_theme') || 'dark';
+
+      // Default Teams
+      let teams = [
+        { id: 1, name: '第一組', score: 0 },
+        { id: 2, name: '第二組', score: 0 },
+        { id: 3, name: '第三組', score: 0 },
+        { id: 4, name: '第四組', score: 0 }
+      ];
+
+      document.documentElement.setAttribute('data-theme', currentTheme);
+
+      const singerName = document.getElementById('host-singer-name');
+      const stageTitle = document.getElementById('host-stage-title');
+      const rewardPointsText = document.getElementById('host-reward-points');
+      const btnStage1 = document.getElementById('host-btn-stage1');
+      const btnStage2 = document.getElementById('host-btn-stage2');
+      const btnRobotTts = document.getElementById('host-btn-robot-tts');
+      const btnUnlockClue = document.getElementById('host-btn-unlock-clue');
+      const cluesStatus = document.getElementById('clues-unlocked-status');
+      const btnReveal = document.getElementById('host-btn-reveal');
+      const deckGrid = document.getElementById('host-deck-grid');
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      
+      const teamInputsContainer = document.getElementById('team-inputs-container');
+      const teamAwardButtons = document.getElementById('team-award-buttons');
+
+      // Calculate Current Question Point Value
+      function getCalculatedPoints() {
+        let base = 100;
+        base -= (cluesUnlockedCount * 10);
+        if (currentStage === 2) base -= 20;
+        return Math.max(30, base);
+      }
+
+      // Theme toggle
+      themeBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        localStorage.setItem('singers_theme', currentTheme);
+        window.syncEngine.broadcast('SET_THEME', { theme: currentTheme });
+      });
+
+      // Render Deck
+      function renderDeck() {
+        deckGrid.innerHTML = window.SINGERS_30.map((singer, idx) => `
+          <div class="deck-card ${idx === activeIndex ? 'active' : ''}" data-idx="${idx}">
+            <div style="font-size:16px; font-weight:900; color:var(--accent-gold); margin-bottom:4px;">${singer.name}</div>
+            <div style="font-size:11px; color:var(--accent-rose); font-weight:700;">${singer.stage2.title.replace('熱門副歌', '')}</div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.deck-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const idx = parseInt(card.getAttribute('data-idx'));
+            selectSinger(idx);
+          });
+        });
+      }
+
+      function selectSinger(idx) {
+        activeIndex = idx;
+        currentStage = 1;
+        cluesUnlockedCount = 0;
+        updateStageUI();
+
+        const singer = window.SINGERS_30[activeIndex];
+        singerName.textContent = singer.name;
+        stageTitle.textContent = `階段 1: ${singer.stage1.title}`;
+
+        document.querySelectorAll('.deck-card').forEach((c, i) => {
+          c.classList.toggle('active', i === activeIndex);
+        });
+
+        // Broadcast to Big Screen
+        window.syncEngine.broadcast('SELECT_SINGER', {
+          index: activeIndex,
+          stage: currentStage,
+          cluesUnlocked: cluesUnlockedCount,
+          teams: teams
+        });
+      }
+
+      function updateStageUI() {
+        const points = getCalculatedPoints();
+        rewardPointsText.textContent = `+${points} 分`;
+
+        btnStage1.className = currentStage === 1 ? 'btn primary-btn width-100 small-btn' : 'btn outline-btn width-100 small-btn';
+        btnStage2.className = currentStage === 2 ? 'btn gold-btn width-100 small-btn' : 'btn outline-btn width-100 small-btn';
+        cluesStatus.textContent = `${cluesUnlockedCount} / 3 個已公開`;
+
+        renderTeamManager();
+      }
+
+      // Stage Toggles
+      btnStage1.addEventListener('click', () => {
+        currentStage = 1;
+        updateStageUI();
+        const singer = window.SINGERS_30[activeIndex];
+        stageTitle.textContent = `階段 1: ${singer.stage1.title}`;
+        window.syncEngine.broadcast('SET_STAGE', { stage: 1 });
+      });
+
+      btnStage2.addEventListener('click', () => {
+        currentStage = 2;
+        updateStageUI();
+        const singer = window.SINGERS_30[activeIndex];
+        stageTitle.textContent = `階段 2: ${singer.stage2.title}`;
+        window.syncEngine.broadcast('SET_STAGE', { stage: 2 });
+      });
+
+      // Robot TTS Speech
+      btnRobotTts.addEventListener('click', () => {
+        const singer = window.SINGERS_30[activeIndex];
+        const activeLyrics = currentStage === 1 ? singer.stage1.lyrics : singer.stage2.lyrics;
+        
+        btnRobotTts.innerHTML = '<i class="fa-solid fa-volume-high fa-spin"></i> 🤖 AI 朗讀中...';
+        
+        window.syncEngine.broadcast('PLAY_ROBOT_LYRICS', {
+          lyrics: activeLyrics,
+          stage: currentStage
+        });
+
+        window.robotSpeechEngine.speakLyrics(activeLyrics, 
+          null,
+          () => {
+            btnRobotTts.innerHTML = '<i class="fa-solid fa-robot"></i> 🤖 播放 AI 機器人唸歌 (大螢幕同步)';
+          }
+        );
+      });
+
+      // Unlock Clues one by one with Automatic Point Penalty
+      btnUnlockClue.addEventListener('click', () => {
+        if (cluesUnlockedCount >= 3) return;
+        cluesUnlockedCount++;
+        updateStageUI();
+        window.soundEngine.playHintUnlock();
+        window.syncEngine.broadcast('UNLOCK_CLUE', { cluesUnlocked: cluesUnlockedCount });
+      });
+
+      // Reveal Answer
+      btnReveal.addEventListener('click', () => {
+        window.soundEngine.playSuccess();
+        window.syncEngine.broadcast('REVEAL_ANSWER', {});
+      });
+
+      // Team Management UI
+      function renderTeamManager() {
+        const pts = getCalculatedPoints();
+
+        teamInputsContainer.innerHTML = teams.map((t, idx) => `
+          <div class="team-row-edit">
+            <span style="font-size:12px; font-weight:800; color:var(--accent-rose);">隊 ${idx + 1}:</span>
+            <input type="text" data-idx="${idx}" value="${t.name}" class="team-name-input">
+          </div>
+        `).join('');
+
+        teamAwardButtons.innerHTML = teams.map((t, idx) => `
+          <button class="team-award-btn" data-idx="${idx}">
+            <span>${t.name} 答對</span>
+            <span style="font-size:10px; opacity:0.85;">+${pts}分 (總累計 ${t.score})</span>
+          </button>
+        `).join('');
+
+        // Bind Name inputs
+        document.querySelectorAll('.team-name-input').forEach(input => {
+          input.addEventListener('change', (e) => {
+            const idx = parseInt(e.target.getAttribute('data-idx'));
+            teams[idx].name = e.target.value.trim() || `第 ${idx + 1} 組`;
+            renderTeamManager();
+            window.syncEngine.broadcast('UPDATE_TEAMS', { teams });
+          });
+        });
+
+        // Bind Award buttons
+        document.querySelectorAll('.team-award-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-idx'));
+            const pointsToGain = getCalculatedPoints();
+
+            teams[idx].score += pointsToGain;
+            renderTeamManager();
+
+            window.soundEngine.playSuccess();
+            window.syncEngine.broadcast('AWARD_TEAM_SCORE', {
+              winnerIndex: idx,
+              pointsGained: pointsToGain,
+              teams: teams
+            });
+          });
+        });
+      }
+
+      // Add team button
+      document.getElementById('btn-add-team').addEventListener('click', () => {
+        if (teams.length >= 6) return;
+        teams.push({ id: teams.length + 1, name: `第 ${teams.length + 1} 組`, score: 0 });
+        renderTeamManager();
+        window.syncEngine.broadcast('UPDATE_TEAMS', { teams });
+      });
+
+      // Remove team button
+      document.getElementById('btn-remove-team').addEventListener('click', () => {
+        if (teams.length <= 2) return;
+        teams.pop();
+        renderTeamManager();
+        window.syncEngine.broadcast('UPDATE_TEAMS', { teams });
+      });
+
+      // Podium button
+      document.getElementById('host-btn-podium').addEventListener('click', () => {
+        window.syncEngine.broadcast('SHOW_PODIUM', { teams });
+      });
+
+      renderTeamManager();
+      renderDeck();
+      selectSinger(0);
+    });
+  </script>
+</body>
+</html>
